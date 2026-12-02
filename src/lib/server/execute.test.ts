@@ -13,7 +13,7 @@ describe('executeOperation', () => {
 		const fetch = vi.fn();
 		const result = await executeOperation(
 			{ operationId: 'notARealOperation', headers: validHeaders, bodyText: '{}' },
-			{ baseUrl: 'https://api.example/api/v1', fetch }
+			{ baseUrl: 'https://api.example', fetch }
 		);
 		expect(result.kind).toBe('rejected');
 		expect(fetch).not.toHaveBeenCalled();
@@ -23,7 +23,7 @@ describe('executeOperation', () => {
 		const fetch = vi.fn();
 		const result = await executeOperation(
 			{ operationId: 'receivePaymentWebhook', headers: validHeaders, bodyText: '{}' },
-			{ baseUrl: 'https://api.example/api/v1', fetch }
+			{ baseUrl: 'https://api.example', fetch }
 		);
 		expect(result.kind).toBe('rejected');
 		expect(fetch).not.toHaveBeenCalled();
@@ -37,7 +37,7 @@ describe('executeOperation', () => {
 				headers: [...validHeaders, { name: 'Authorization', value: 'Bearer x' }],
 				bodyText: '{}'
 			},
-			{ baseUrl: 'https://api.example/api/v1', fetch }
+			{ baseUrl: 'https://api.example', fetch }
 		);
 		expect(result).toMatchObject({ kind: 'rejected' });
 		expect((result as { message: string }).message).toContain('Authorization');
@@ -67,7 +67,7 @@ describe('executeOperation', () => {
 				],
 				bodyText: '{}'
 			},
-			{ baseUrl: 'https://api.example/api/v1', fetch }
+			{ baseUrl: 'https://api.example', fetch }
 		);
 		expect(result).toMatchObject({ kind: 'rejected' });
 		expect((result as { message: string }).message).toContain('X-Client-Key');
@@ -88,7 +88,7 @@ describe('executeOperation', () => {
 				headers: validHeaders,
 				bodyText: '{"orgId":"ORG_2bh"}'
 			},
-			{ baseUrl: 'https://api.example/api/v1', fetch }
+			{ baseUrl: 'https://api.example', fetch }
 		);
 
 		expect(result).toEqual({
@@ -112,7 +112,7 @@ describe('executeOperation', () => {
 				headers: validHeaders,
 				bodyText: '{}'
 			},
-			{ baseUrl: 'https://api.example/api/v1', fetch }
+			{ baseUrl: 'https://api.example', fetch }
 		);
 		expect(result.kind).toBe('network');
 		expect((result as { message: string }).message).toContain(
@@ -128,7 +128,7 @@ describe('executeOperation', () => {
 				headers: validHeaders,
 				bodyText: `"${'x'.repeat(MAX_BODY_BYTES)}"`
 			},
-			{ baseUrl: 'https://api.example/api/v1', fetch }
+			{ baseUrl: 'https://api.example', fetch }
 		);
 		expect(result.kind).toBe('rejected');
 		expect(fetch).not.toHaveBeenCalled();

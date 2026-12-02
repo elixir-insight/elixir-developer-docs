@@ -22,13 +22,13 @@ ELIXIRPAY_CLIENT_KEY=ck_••••••••••••••••
 ELIXIRPAY_CLIENT_SECRET=••••••••••••••••••••••••`;
 
 /** What "Show" reveals and "Copy" copies: a template to fill in, never a real secret. */
-export const envTemplate = `API_BASE_URL=<base URL issued by ElixirPay, version prefix included>
+export const envTemplate = `API_BASE_URL=<API origin issued by ElixirPay, without /api/v1>
 ELIXIRPAY_ORG_ID=ORG_2bh
 ELIXIRPAY_CLIENT_KEY=<your client key>
 ELIXIRPAY_CLIENT_SECRET=<your client secret>`;
 
 export const createOrderNode = `const res = await fetch(
-  \`\${process.env.API_BASE_URL}/payment/orders\`,
+  \`\${process.env.API_BASE_URL}/api/v1/payment/orders\`,
   {
     method: "POST",
     headers: {
@@ -52,7 +52,7 @@ export const redirectNode = `if (order.status === "CREATED") {
   return res.redirect(order.checkoutUrl);
 }`;
 
-export const authCurl = `curl -X POST "$API_BASE_URL/payment/orders" \\
+export const authCurl = `curl -X POST "$API_BASE_URL/api/v1/payment/orders" \\
   -H "Content-Type: application/json" \\
   -H "X-Client-Key: $ELIXIRPAY_CLIENT_KEY" \\
   -H "X-Client-Secret: $ELIXIRPAY_CLIENT_SECRET" \\

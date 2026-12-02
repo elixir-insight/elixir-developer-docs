@@ -14,11 +14,9 @@ import type { Json } from '#lib/samples.ts';
 
 export const MAX_BODY_BYTES = 32 * 1024;
 export const DEFAULT_TIMEOUT_MS = 20_000;
-/** Version prefix appended to SANDBOX_API_BASE_URL; documented paths are relative to it. */
-export const API_VERSION_PATH = '/api/v1';
 
 export interface ExecuteOptions {
-	/** Sandbox origin plus API_VERSION_PATH. Undefined when the server is unconfigured. */
+	/** Sandbox origin. Documented paths already include /api/v1. Undefined when unconfigured. */
 	baseUrl: string | undefined;
 	fetch?: typeof globalThis.fetch;
 	timeoutMs?: number;
