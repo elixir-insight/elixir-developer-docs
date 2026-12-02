@@ -2,7 +2,7 @@ import type { Field } from "#lib/field.ts";
 import { requestSamples, toJson, type Json } from "#lib/samples.ts";
 
 /**
- * Name of the environment variable that holds the base URL, version prefix included.
+ * Name of the environment variable that holds the API origin, without /api/v1.
  * The value itself is server-only (see src/env.ts); docs and samples only ever name it.
  */
 export const BASE_URL_ENV = "API_BASE_URL";
@@ -42,7 +42,7 @@ export interface Endpoint {
   eyebrow: string;
   summary: string;
   method: "POST";
-  /** Relative to the configured base URL, which already includes the version prefix. */
+  /** Includes /api/v1. Relative to the API origin in API_BASE_URL. */
   path: string;
   headers: Field[];
   secretWarning: string;
@@ -230,7 +230,7 @@ export const createOrder: Endpoint = {
   summary:
     "Start a new payment order. Success responses are a flat order object (no data wrapper) with checkoutUrl — redirect your customer there to pay. Errors use message and statusCode unless noted.",
   method: "POST",
-  path: "/payment/orders",
+  path: "/api/v1/payment/orders",
   headers: authHeaders,
   secretWarning,
   body: [
@@ -544,7 +544,7 @@ export const upiIntent: Endpoint = {
   summary:
     "Generate a UPI payment link and a matching QR code. Use the link to open the customer’s UPI app, or show the QR for them to scan.",
   method: "POST",
-  path: "/payments/upi",
+  path: "/api/v1/payments/upi",
   headers: authHeaders,
   secretWarning,
   body: [
@@ -759,7 +759,7 @@ export function endpointMarkdown(endpoint: Endpoint) {
 export function endpointPrompt(endpoint: Endpoint) {
   return [
     "Use this ElixirPay API reference to help me integrate the endpoint below.",
-    `Base URL: the value of the ${BASE_URL_ENV} environment variable, which already includes the version prefix. Requests are JSON over HTTPS and must be sent from a server.`,
+    `Base URL: the value of the ${BASE_URL_ENV} environment variable (the API origin, without /api/v1). Each path below includes /api/v1. Requests are JSON over HTTPS and must be sent from a server.`,
     "Authenticate every request with the X-Client-Key and X-Client-Secret headers; never expose the secret in client-side code.",
     "When generating client code, read credentials from environment variables and never hard-code secrets.",
     "",

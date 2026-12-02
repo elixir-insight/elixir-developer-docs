@@ -69,8 +69,8 @@ function indentBlock(text: string, prefix: string) {
 
 /**
  * Request samples in every language the docs offer, for an authenticated JSON POST.
- * `path` is relative to $API_BASE_URL, which the samples read from the environment so
- * the host never appears in the docs.
+ * `path` includes /api/v1 and is relative to $API_BASE_URL (the API origin). Samples
+ * read that variable from the environment so the host never appears in the docs.
  */
 export function requestSamples(path: string, body: Json): CodeTab[] {
 	const curl = [

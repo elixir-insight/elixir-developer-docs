@@ -3,7 +3,7 @@
  * schemas and payloads here can never drift from the reference pages.
  *
  * It deliberately has no `servers` entry: the base URL lives in the server-only
- * `SANDBOX_API_BASE_URL` variable (plus the /api/v1 prefix), and every path below is relative to it.
+ * `SANDBOX_API_BASE_URL` variable (the origin only). Every path below includes /api/v1.
  */
 import {
 	createOrder,
@@ -226,7 +226,7 @@ export const document: OpenApiDocument = {
 		title: 'ElixirPay API',
 		version: '1.0.0',
 		description:
-			'Payment gateway API for hosted checkout orders, UPI intent links with QR codes, and payment webhooks. Paths are relative to the base URL issued with your credentials, which already includes the version prefix.'
+			'Payment gateway API for hosted checkout orders, UPI intent links with QR codes, and payment webhooks. Paths include /api/v1 and are relative to the API origin issued with your credentials.'
 	},
 	paths: {
 		[createOrder.path]: {

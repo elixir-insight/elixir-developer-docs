@@ -8,7 +8,7 @@ import {
 describe('playground client', () => {
 	it('builds a model from the OpenAPI document', () => {
 		const model = playgroundModel(createOrder.operationId);
-		expect(model?.path).toBe('/payment/orders');
+		expect(model?.path).toBe('/api/v1/payment/orders');
 		expect(model?.bodyText).toContain('"orgId"');
 		expect(model?.samples.map((tab) => tab.label)).toEqual([
 			'cURL',
@@ -18,7 +18,7 @@ describe('playground client', () => {
 			'Java',
 			'Go'
 		]);
-		expect(model?.samples[0].code).toContain('$API_BASE_URL/payment/orders');
+		expect(model?.samples[0].code).toContain('$API_BASE_URL/api/v1/payment/orders');
 		expect(model?.samples[0].code).not.toContain('elixirpay.org');
 	});
 
