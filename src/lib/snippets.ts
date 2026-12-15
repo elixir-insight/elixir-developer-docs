@@ -57,3 +57,67 @@ export const authCurl = `curl -X POST "$API_BASE_URL/api/v1/payment/orders" \\
   -H "X-Client-Key: $ELIXIRPAY_CLIENT_KEY" \\
   -H "X-Client-Secret: $ELIXIRPAY_CLIENT_SECRET" \\
   -d @order.json`;
+
+/** Server-side only: exchange client credentials for an embed session token. */
+export const embedSessionCurl = `curl -X POST "$API_BASE_URL/api/v1/embed/sessions" \\
+  -H "Content-Type: application/json" \\
+  -H "X-Client-Key: $ELIXIRPAY_CLIENT_KEY" \\
+  -H "X-Client-Secret: $ELIXIRPAY_CLIENT_SECRET" \\
+  -d '{"scopes":["vendors:write"]}'`;
+
+export const embedSessionNode = `const res = await fetch(
+  \`\${process.env.API_BASE_URL}/api/v1/embed/sessions\`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Client-Key": process.env.ELIXIRPAY_CLIENT_KEY,
+      "X-Client-Secret": process.env.ELIXIRPAY_CLIENT_SECRET
+    },
+    body: JSON.stringify({ scopes: ["vendors:write"] })
+  }
+);
+const body = await res.json();
+const session = Array.isArray(body.data) ? body.data[0] : body.data;
+// session.sessionToken, session.expiresAt`;
+
+export const embedIframeHtml = `<iframe
+  title="ElixirPay vendor create"
+  src="https://<embed-host>/<merchantKey>/vendors/new#token=<sessionToken>"
+  width="100%"
+  height="640"
+  style="border: 0"
+></iframe>`;
+
+export const embedHostListener = `const MESSAGE_SOURCE = "elixirpay-vendor-management";
+const PROTOCOL_VERSION = 1;
+const EMBED_ORIGIN = "https://<embed-host>";
+
+window.addEventListener("message", async (event) => {
+  if (event.origin !== EMBED_ORIGIN) return;
+  const data = event.data;
+  if (!data || data.source !== MESSAGE_SOURCE || data.version !== PROTOCOL_VERSION) return;
+
+  if (data.type === "session-request") {
+    const sessionToken = await createEmbedSessionOnYourServer();
+    event.source.postMessage(
+      {
+        source: MESSAGE_SOURCE,
+        version: PROTOCOL_VERSION,
+        type: "launch-token",
+        launchToken: sessionToken
+      },
+      event.origin
+    );
+  }
+
+  if (data.type === "vendor-created") {
+    // data.vendorId
+  }
+});`;
+
+export const embedCreateVendorCurl = `curl -X POST "$API_BASE_URL/api/v1/merchant/embed/vendors" \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer $EMBED_SESSION_TOKEN" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -d @vendor.json`;

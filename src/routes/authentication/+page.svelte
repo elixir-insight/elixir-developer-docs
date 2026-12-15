@@ -23,7 +23,8 @@
 		{ id: 'request-headers', title: 'Request headers' },
 		{ id: 'example', title: 'Example' },
 		{ id: 'keep-your-secret-safe', title: 'Keep your secret safe' },
-		{ id: 'webhook-secret', title: 'Webhook secret' }
+		{ id: 'webhook-secret', title: 'Webhook secret' },
+		{ id: 'embed-sessions', title: 'Embed sessions' }
 	];
 </script>
 
@@ -74,6 +75,15 @@
 			Callbacks from ElixirPay use a separate secret that you choose, 10 to 15 characters long. It
 			arrives in the X-Secret-Key header so you can verify the sender. See
 			<a class="inline-link" href={resolve('/api/webhooks')}>Payment webhooks</a>.
+		</p>
+	</section>
+
+	<section class="section" aria-labelledby="embed-sessions">
+		<h2 class="section-title" id="embed-sessions">Embed sessions</h2>
+		<p class="prose">
+			To embed vendor create in your product, exchange these credentials for a short-lived session
+			token on your server, then open the iframe. See
+			<a class="inline-link" href={resolve('/embed/vendor-management')}>Vendor management</a>.
 		</p>
 	</section>
 </DocPage>
