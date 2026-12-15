@@ -23,6 +23,10 @@ export const nav: NavGroup[] = [
 		]
 	},
 	{
+		title: 'Embed',
+		items: [{ title: 'Vendor management', href: '/embed/vendor-management' }]
+	},
+	{
 		title: 'API reference',
 		items: [
 			{ title: 'Create order', href: '/api/create-order', method: 'POST' },

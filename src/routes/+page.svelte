@@ -50,6 +50,13 @@
 			path: 'Your callback URL',
 			href: '/api/webhooks',
 			body: 'Final payment status, sent to your server'
+		},
+		{
+			method: 'POST',
+			title: 'Embed vendor management',
+			path: '/api/v1/embed/sessions',
+			href: '/embed/vendor-management',
+			body: 'Session token + iframe for create-only vendor onboarding'
 		}
 	] as const;
 
