@@ -30,19 +30,11 @@ Skip once with `HUSKY=0 git commit …` or `git commit --no-verify` when you nee
 
 Response headers (security headers and long-term caching for `/_app/immutable/*`) live in `customHttp.yml`.
 
-## CI/CD
+## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs two jobs:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and push to `dev`/`main`: `npm ci`, type check, unit tests, build, and a check that the Amplify bundle (`build/deploy-manifest.json`, `build/compute/default`) was produced.
 
-- **CI** on every pull request and push to `dev`/`main`: `npm ci`, type check, unit tests, build, and a check that the Amplify bundle (`build/deploy-manifest.json`, `build/compute/default`) was produced.
-- **Deploy** on pushes to `dev`/`main`, only after CI passes: starts a build of the Amplify branch with the same name and waits until it succeeds or fails.
-
-One-time setup:
-
-1. In Amplify, connect `dev` and `main` as branches and **turn off auto-build** on both (App settings → Branch settings), so only CI-approved commits deploy.
-2. In AWS IAM, create a role that GitHub can assume through OIDC (`token.actions.githubusercontent.com`, restricted to this repo) with `amplify:StartJob` and `amplify:GetJob` on the app.
-3. In GitHub, under Settings → Secrets and variables → Actions → **Variables**, add `AMPLIFY_APP_ID`, `AWS_REGION` and `AWS_DEPLOY_ROLE_ARN`.
-4. Optional: add `dev` and `main` environments (Settings → Environments) to require approval before deploying, and make the CI job a required check in branch protection.
+Deploy separately via the Amplify console (or re-enable a GitHub deploy job later if needed). Optional: make the CI job a required check in branch protection.
 
 ## Where things live
 
