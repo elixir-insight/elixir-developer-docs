@@ -223,6 +223,16 @@ const sampleMerchantUrl = {
   failureUrl: "https://merchant.example.com/payment/failure",
 };
 
+const createOrderSampleBody = {
+  orgId: "ORG_2bh",
+  amount: "2.00",
+  clientOrderId: "MSFQGH8NJ5MIJU",
+  customer: sampleCustomer,
+  merchantUrl: sampleMerchantUrl,
+  description: "customer buying",
+  paymentMethods: ["UPI", "CARD"],
+};
+
 export const createOrder: Endpoint = {
   operationId: "createPaymentOrder",
   title: "Create order",
@@ -247,15 +257,7 @@ export const createOrder: Endpoint = {
         "Optional methods offered at checkout: UPI, QR, CREDIT_CARD, COMMERCIAL_CREDIT_CARD, DEBIT_CARD, INTERNATIONAL_CARD, INTERNATIONAL_CREDIT_CARD, INTERNATIONAL_DEBIT_CARD, CORPORATE_CARD, NET_BANKING, CARD",
     },
   ],
-  sampleBody: {
-    orgId: "ORG_2bh",
-    amount: "2.00",
-    clientOrderId: "MSFQGH8NJ5MIJU",
-    customer: sampleCustomer,
-    merchantUrl: sampleMerchantUrl,
-    description: "customer buying",
-    paymentMethods: ["UPI", "CARD"],
-  },
+  sampleBody: createOrderSampleBody,
   responses: [
     {
       status: "201",
@@ -537,6 +539,47 @@ export const createOrder: Endpoint = {
   tabbedResponses: true,
 };
 
+/**
+ * Create order with a settlement split. Same method and path as `createOrder`, so only the
+ * vendor-specific parts are declared here.
+ */
+export const vendorCreateOrder: Endpoint = {
+  ...createOrder,
+  operationId: "createVendorPaymentOrder",
+  title: "Vendor create order",
+  summary:
+    "Start a payment order and settle part of the amount to your vendors. It is the Create order request with an added vendorSplitups list; redirect your customer to checkoutUrl to pay.",
+  body: [
+    ...createOrder.body,
+    {
+      name: "vendorSplitups",
+      type: "array",
+      highlight: true,
+      description:
+        "Optional list of vendor shares, one entry per vendor. If omitted or empty, the full amount settles to you as in a normal order",
+      children: [
+        {
+          name: "vendorId",
+          type: "string",
+          required: true,
+          description: "ID of the vendor receiving this share",
+        },
+        {
+          name: "amount",
+          type: "string",
+          required: true,
+          description:
+            'Part of the order amount to settle to this vendor, as a numeric string, e.g. "1.50"',
+        },
+      ],
+    },
+  ],
+  sampleBody: {
+    ...createOrderSampleBody,
+    vendorSplitups: [{ vendorId: "<vendorId>", amount: "1.50" }],
+  },
+};
+
 export const upiIntent: Endpoint = {
   operationId: "createUpiIntentPayment",
   title: "UPI intent & QR",
@@ -688,7 +731,10 @@ function fieldLines(fields: Field[], prefix = ""): string[] {
     const line = `- \`${prefix}${field.name}\`${meta ? ` (${meta})` : ""}: ${field.description}`;
     return [
       line,
-      ...fieldLines(field.children ?? [], `${prefix}${field.name}.`),
+      ...fieldLines(
+        field.children ?? [],
+        `${prefix}${field.name}${field.type === "array" ? "[]" : ""}.`,
+      ),
     ];
   });
 }

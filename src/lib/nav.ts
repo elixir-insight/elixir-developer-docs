@@ -30,7 +30,7 @@ export const nav: NavGroup[] = [
 		title: 'API reference',
 		items: [
 			{ title: 'Create order', href: '/api/create-order', method: 'POST' },
-			{ title: 'UPI intent & QR', href: '/api/upi-intent', method: 'POST' },
+			{ title: 'Vendor create order', href: '/api/vendor-create-order', method: 'POST' },
 			{ title: 'Payment webhooks', href: '/api/webhooks', method: 'HOOK' }
 		]
 	}
