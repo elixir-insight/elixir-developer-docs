@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createOrder, upiIntent } from '#lib/api.ts';
-import { document, findOperation, responseExamples } from '#lib/openapi.ts';
+import { createOrder, endpointMarkdown, upiIntent, vendorCreateOrder } from '#lib/api.ts';
+import { document, findOperation, requestExample, responseExamples } from '#lib/openapi.ts';
 
 describe('OpenAPI document', () => {
 	it('loads each documented POST operation by operationId', () => {
@@ -16,6 +16,26 @@ describe('OpenAPI document', () => {
 			operationId: upiIntent.operationId,
 			path: upiIntent.path
 		});
+	});
+
+	it('resolves vendor create order on the shared path with its own request example', () => {
+		const vendor = findOperation(vendorCreateOrder.operationId)!;
+		expect(vendor.path).toBe(createOrder.path);
+		expect(requestExample(vendor.operation)).toEqual(vendorCreateOrder.sampleBody);
+
+		const order = findOperation(createOrder.operationId)!;
+		expect(requestExample(order.operation)).not.toHaveProperty('vendorSplitups');
+	});
+
+	it('publishes vendorSplitups as an optional array of objects', () => {
+		const body = document.paths[createOrder.path].post.requestBody.content['application/json'];
+		expect(body.schema.required).not.toContain('vendorSplitups');
+		expect(body.schema.properties?.vendorSplitups).toMatchObject({
+			type: 'array',
+			items: { type: 'object', required: ['vendorId', 'amount'] }
+		});
+		expect(body.examples.vendorSplit.value).toEqual(vendorCreateOrder.sampleBody);
+		expect(endpointMarkdown(vendorCreateOrder)).toContain('`vendorSplitups[].vendorId`');
 	});
 
 	it('never resolves inbound webhook operations', () => {

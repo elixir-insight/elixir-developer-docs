@@ -9,6 +9,7 @@ import {
 	createOrder,
 	paymentWebhook,
 	upiIntent,
+	vendorCreateOrder,
 	type Endpoint,
 	type ResponseDef
 } from '#lib/api.ts';
@@ -78,7 +79,10 @@ function scalarType(type: string | undefined): Schema['type'] {
 
 function schemaFromField(field: Field): Schema {
 	if (field.children?.length) {
-		return { ...schemaFromFields(field.children), description: field.description };
+		const object = schemaFromFields(field.children);
+		return field.type === 'array'
+			? { type: 'array', items: object, description: field.description }
+			: { ...object, description: field.description };
 	}
 	if (field.type === 'array') {
 		// The contract documents the permitted values in the description, so the item schema
@@ -220,6 +224,46 @@ function responseSources(endpoint: Endpoint): ResponseSource[] {
 	]);
 }
 
+const createOrderOperation = buildOperation({
+	operationId: createOrder.operationId,
+	endpoint: createOrder,
+	requestSummary: 'Create a hosted checkout order',
+	responses: responseSources(createOrder)
+});
+
+const vendorCreateOrderOperation = buildOperation({
+	operationId: vendorCreateOrder.operationId,
+	endpoint: vendorCreateOrder,
+	requestSummary: 'Create an order with a vendor split',
+	responses: responseSources(vendorCreateOrder)
+});
+
+const createOrderContent = createOrderOperation.requestBody.content[JSON_CONTENT_TYPE];
+const vendorContent = vendorCreateOrderOperation.requestBody.content[JSON_CONTENT_TYPE];
+
+/**
+ * OpenAPI allows one operation per path and method, so the published document carries a single
+ * create-order operation: the vendor schema (a superset) with both request examples.
+ */
+const publishedCreateOrder: Operation = {
+	...createOrderOperation,
+	requestBody: {
+		required: true,
+		content: {
+			[JSON_CONTENT_TYPE]: {
+				schema: vendorContent.schema,
+				examples: {
+					...createOrderContent.examples,
+					vendorSplit: vendorContent.examples.default
+				}
+			}
+		}
+	}
+};
+
+/** Playground-only views of a published path, resolvable by `operationId` but not listed. */
+const variants = [{ path: vendorCreateOrder.path, operation: vendorCreateOrderOperation }];
+
 export const document: OpenApiDocument = {
 	openapi: '3.1.0',
 	info: {
@@ -229,14 +273,7 @@ export const document: OpenApiDocument = {
 			'Payment gateway API for hosted checkout orders, UPI intent links with QR codes, and payment webhooks. Paths include /api/v1 and are relative to the API origin issued with your credentials.'
 	},
 	paths: {
-		[createOrder.path]: {
-			post: buildOperation({
-				operationId: createOrder.operationId,
-				endpoint: createOrder,
-				requestSummary: 'Create a hosted checkout order',
-				responses: responseSources(createOrder)
-			})
-		},
+		[createOrder.path]: { post: publishedCreateOrder },
 		[upiIntent.path]: {
 			post: buildOperation({
 				operationId: upiIntent.operationId,
@@ -322,31 +359,36 @@ export interface ResolvedOperation {
  * resolve: inbound webhooks live under `webhooks` and are never callable.
  */
 export function findOperation(operationId: string): ResolvedOperation | undefined {
-	for (const [path, item] of Object.entries(document.paths)) {
-		if (item.post.operationId !== operationId) continue;
+	const published = Object.entries(document.paths).map(([path, item]) => ({
+		path,
+		operation: item.post
+	}));
+	const match = [...published, ...variants].find(
+		(candidate) => candidate.operation.operationId === operationId
+	);
+	if (!match) return undefined;
 
-		const schemeNames = item.post.security.flatMap((requirement) => Object.keys(requirement));
-		const headerNames = schemeNames
-			.map((name) => document.components.securitySchemes[name]?.name)
-			.filter((name): name is string => !!name);
+	const { path, operation } = match;
+	const schemeNames = operation.security.flatMap((requirement) => Object.keys(requirement));
+	const headerNames = schemeNames
+		.map((name) => document.components.securitySchemes[name]?.name)
+		.filter((name): name is string => !!name);
 
-		return {
-			operationId,
-			method: 'POST',
-			path,
-			operation: item.post,
-			allowedHeaders: ['Content-Type', ...headerNames],
-			headerInputs: [
-				{ name: 'Content-Type', secret: false, value: JSON_CONTENT_TYPE },
-				...headerNames.map((name) => ({
-					name,
-					secret: name.toLowerCase().includes('secret'),
-					value: ''
-				}))
-			]
-		};
-	}
-	return undefined;
+	return {
+		operationId,
+		method: 'POST',
+		path,
+		operation,
+		allowedHeaders: ['Content-Type', ...headerNames],
+		headerInputs: [
+			{ name: 'Content-Type', secret: false, value: JSON_CONTENT_TYPE },
+			...headerNames.map((name) => ({
+				name,
+				secret: name.toLowerCase().includes('secret'),
+				value: ''
+			}))
+		]
+	};
 }
 
 /** The documented request body example, or `{}` when an operation has none. */
