@@ -92,6 +92,11 @@
 			required: true,
 			description: '`Bearer <sessionToken>` from Create embed session'
 		},
+		{
+			name: 'X-Gateway-Token',
+			required: true,
+			description: 'Same embed `sessionToken` (gateway middleware requires this header)'
+		},
 		{ name: 'Content-Type', required: true, description: '`application/json`' },
 		{
 			name: 'Idempotency-Key',

@@ -119,5 +119,6 @@ window.addEventListener("message", async (event) => {
 export const embedCreateVendorCurl = `curl -X POST "$API_BASE_URL/api/v1/merchant/embed/vendors" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer $EMBED_SESSION_TOKEN" \\
+  -H "X-Gateway-Token: $EMBED_SESSION_TOKEN" \\
   -H "Idempotency-Key: $(uuidgen)" \\
   -d @vendor.json`;
